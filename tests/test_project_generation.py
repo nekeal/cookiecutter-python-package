@@ -2,7 +2,7 @@ import subprocess
 from typing import Any
 
 import pytest
-import toml
+import tomllib
 import yaml
 from pathlib import Path
 
@@ -60,7 +60,7 @@ def test_uses_dependency_groups(generated_project_path):
 
 
 def test_python_version_is_correctly_included_in_ruff_config(generated_project_path):
-    parsed_pyproject_toml = toml.loads(
+    parsed_pyproject_toml = tomllib.loads(
         generated_project_path.joinpath("pyproject.toml").read_text()
     )
 
@@ -86,7 +86,7 @@ def test_specific_files_and_packages_are_not_include_if_package_is_meant_to_be_n
     for filename in ["CHANGELOG.md", "release.yml", "draft_release.yml"]:
         assert filename in (project_path / ".gitignore").read_text()
 
-    parsed_pyproject_toml = toml.loads(
+    parsed_pyproject_toml = tomllib.loads(
         project_path.joinpath("pyproject.toml").read_text()
     )
     dev_deps = parsed_pyproject_toml.get("dependency-groups", {}).get("dev", [])
