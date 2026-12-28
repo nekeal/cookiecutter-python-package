@@ -21,7 +21,7 @@ classifiers = [
   "Typing :: Typed",
 ]
 
-requires-python = ">={{ cookiecutter._python_version_specs[cookiecutter.python_version]['versions'][0] }}, <4.0"
+requires-python = ">={{ cookiecutter._python_version_specs[cookiecutter.python_version]['versions'][0] }}"
 dependencies = []
 
 [project.urls]

@@ -13,19 +13,19 @@ repos:
     # Project-specific hooks
     - repo: local
       hooks:
-          # Phase 10: Format code (runs alone, sequentially)
-          - id: ruff-format
-            name: ruff-format
-            entry: uv run ruff format
+          # Phase 10: Fix linting issues (runs alone, sequentially, before formatting)
+          - id: ruff
+            name: ruff
+            entry: uv run ruff check --fix --force-exclude
             require_serial: true
             language: system
             types: [python]
             priority: 10
 
-          # Phase 20: Fix linting issues (runs alone, sequentially)
-          - id: ruff
-            name: ruff
-            entry: uv run ruff check --fix --force-exclude
+          # Phase 20: Format code (runs alone, sequentially, after lint fixes)
+          - id: ruff-format
+            name: ruff-format
+            entry: uv run ruff format
             require_serial: true
             language: system
             types: [python]
@@ -42,7 +42,11 @@ repos:
             priority: 100
           - id: check-json
             priority: 100
+          - id: check-toml
+            priority: 100
           - id: check-yaml
+            priority: 100
+          - id: detect-private-key
             priority: 100
 
     - repo: https://github.com/pre-commit/pre-commit-hooks
