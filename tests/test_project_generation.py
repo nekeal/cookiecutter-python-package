@@ -78,6 +78,20 @@ def test_python_version_is_correctly_included_in_github_workflow(
     assert parsed_github_workflow["jobs"]["test"]["strategy"]["matrix"][
                "python-version"
            ] == ["3.11", "3.12", "3.13", "3.14", "3.15"]
+    assert parsed_github_workflow["jobs"]["pre-commit"]["steps"][1]["with"]["python-version"] == "3.11"
+    assert parsed_github_workflow["jobs"]["docs"]["steps"][1]["with"]["python-version"] == "3.11"
+
+
+def test_python_version_315_is_used_for_ci_jobs(tmp_path):
+    context = EXAMPLE_CONTEXT | {"python_version": "3.15+"}
+    project_path = render_template(tmp_path, context)
+    parsed_github_workflow = yaml.safe_load(
+        project_path.joinpath(".github/workflows/test.yml").read_text()
+    )
+
+    assert parsed_github_workflow["jobs"]["test"]["strategy"]["matrix"]["python-version"] == ["3.15"]
+    assert parsed_github_workflow["jobs"]["pre-commit"]["steps"][1]["with"]["python-version"] == "3.15"
+    assert parsed_github_workflow["jobs"]["docs"]["steps"][1]["with"]["python-version"] == "3.15"
 
 
 def test_specific_files_and_packages_are_not_include_if_package_is_meant_to_be_not_releasable(tmp_path):
@@ -126,3 +140,14 @@ def test_precommit_hooks_pass(generated_project_path):
         text=True,
     )
     assert result.returncode == 0, f"prek run failed:\nstdout: {result.stdout}\nstderr: {result.stderr}"
+
+
+def test_generated_project_tests_pass(generated_project_path):
+    """Verify that pytest passes on the generated project."""
+    result = subprocess.run(
+        ["uv", "run", "pytest"],
+        cwd=generated_project_path,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, f"pytest failed:\nstdout: {result.stdout}\nstderr: {result.stderr}"
