@@ -4,6 +4,10 @@ on:
   schedule:
     - cron: "0 0 1 * *"
 {% raw %}
+permissions:
+  contents: write
+  pull-requests: write
+
 jobs:
   auto-update-dependencies:
     runs-on: ubuntu-latest
@@ -20,43 +24,41 @@ jobs:
       - name: Sync project dependencies
         run: uv sync
 
-      - name: Install tabulate
-        run: python -m pip install tabulate
-
       - name: Gather outdated dependencies
         id: check_for_outdated_dependencies
+        shell: bash
         run: |
-          body=$(uv pip list --outdated --format json --python .venv/bin/python)
+          body=$(uv pip list --outdated --format json --python .venv/bin/python | jq -c .)
           if [ "$body" != "[]" ]; then
             echo "body=$body" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Format PR Message
-        if: ${{ steps.check_for_outdated_dependencies.outputs.body != 0 }}
+        if: ${{ steps.check_for_outdated_dependencies.outputs.body != '' }}
         id: get_outdated_dependencies
+        env:
+          OUTDATED_JSON: ${{ steps.check_for_outdated_dependencies.outputs.body }}
         shell: bash
         run: |
-          body=$(echo '${{ steps.check_for_outdated_dependencies.outputs.body }}' | jq -r '.[] | "\(.name) \(.version) \(.latest_version)"' | awk 'BEGIN {print "Package","Used","Latest"}; {print $1,$2,$3}' | tabulate --header --format github -)
-          body=$(cat <<EOF
-          The following packages are outdated
-
-          $body
-          EOF
-          )
-          body="${body//'%'/'%25'}"
-          body="${body//$'\n'/'%0A'}"
-          body="${body//$'\r'/'%0D'}"
-          echo "body=$body" >> "$GITHUB_OUTPUT"
+          table=$(printf '%s' "$OUTDATED_JSON" | jq -r '.[] | "\(.name) \(.version) \(.latest_version)"' | awk 'BEGIN {print "Package","Used","Latest"}; {print $1,$2,$3}' | uvx tabulate --header --format github -)
+          delimiter="EOF_$(openssl rand -hex 16)"
+          {
+            echo "body<<$delimiter"
+            echo "The following packages are outdated"
+            echo ""
+            echo "$table"
+            echo "$delimiter"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Update outdated packages
-        if: ${{ steps.check_for_outdated_dependencies.outputs.body != 0 }}
-        run: uv lock
+        if: ${{ steps.check_for_outdated_dependencies.outputs.body != '' }}
+        run: uv lock --upgrade
 
       # behaviour if PR already exists: https://github.com/marketplace/actions/create-pull-request#action-behaviour
       - name: Create Pull Request
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        if: ${{ steps.check_for_outdated_dependencies.outputs.body != 0 }}
+        if: ${{ steps.check_for_outdated_dependencies.outputs.body != '' }}
         uses: peter-evans/create-pull-request@v6
         with:
           token: ${{ env.GITHUB_TOKEN }}

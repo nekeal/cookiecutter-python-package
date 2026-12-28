@@ -66,5 +66,8 @@
   {
     "releasable": "Do you want to version and release this package to PyPI?"
   },
+  "_extensions": [
+    "cookiecutter.extensions.TimeExtension"
+  ],
   "_jinja2_env_vars": {"lstrip_blocks": true, "trim_blocks": true}
 }

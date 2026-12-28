@@ -4,6 +4,9 @@ on:
   schedule:
     - cron: "0 0 * * *"  # at the end of every day
 {% raw %}
+permissions:
+  contents: read
+
 jobs:
   auto-update-project:
     runs-on: ubuntu-latest
@@ -51,29 +54,30 @@ jobs:
       - name: Get changelog
         id: get_changelog
         if: steps.changes.outputs.changed > 0
+        env:
+          CURRENT_VERSION: ${{ steps.get_versions.outputs.current_version }}
+          NEXT_VERSION: ${{ steps.get_versions.outputs.next_version }}
         shell: bash
         run: |
           TEMPLATE=$(jello -r "_['template']" < .cruft.json)
           git clone "$TEMPLATE" /tmp/template
           cd /tmp/template
-          body=$( (echo "Date;Change;Hash"; git log --pretty=format:"%as;%s;%h" ${{ steps.get_versions.outputs.current_version }}..${{ steps.get_versions.outputs.next_version }}) | tabulate --header --format github -s ';' -)
-          body=$(cat <<EOF
-          Changes from $TEMPLATE
-
-          $body
-          EOF
-          )
-          body="${body//'%'/'%25'}"
-          body="${body//$'\n'/'%0A'}"
-          body="${body//$'\r'/'%0D'}"
-          echo "changelog=$body" >> "$GITHUB_OUTPUT"
+          table=$( (echo "Date;Change;Hash"; git log --pretty=format:"%as;%s;%h" "${CURRENT_VERSION}..${NEXT_VERSION}") | tabulate --header --format github -s ';' -)
+          delimiter="EOF_$(openssl rand -hex 16)"
+          {
+            echo "changelog<<$delimiter"
+            echo "Changes from $TEMPLATE"
+            echo ""
+            echo "$table"
+            echo "$delimiter"
+          } >> "$GITHUB_OUTPUT"
 
       # behaviour if PR already exists: https://github.com/marketplace/actions/create-pull-request#action-behaviour
       - name: Create Pull Request
         env:
           # a PAT is required to be able to update workflows
           GITHUB_TOKEN: ${{ secrets.AUTO_UPDATE_GITHUB_TOKEN }}
-        if: ${{ steps.changes.outputs.changed > 0 && env.GITHUB_TOKEN != 0 }}
+        if: ${{ steps.changes.outputs.changed > 0 && env.GITHUB_TOKEN != '' }}
         uses: peter-evans/create-pull-request@v6
         with:
           token: ${{ env.GITHUB_TOKEN }}

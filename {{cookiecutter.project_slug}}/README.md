@@ -5,7 +5,7 @@
 {% endif %}
 [![Python Version](https://img.shields.io/badge/python-{{ cookiecutter._python_version_specs[cookiecutter.python_version].versions | join("%20|%20") }}-blue.svg)](https://www.python.org/downloads/)
 ![GitHub License](https://img.shields.io/github/license/{{ cookiecutter.github_username }}/{{ cookiecutter.project_slug}})
-[![Coookiecutter - Python package](https://img.shields.io/badge/cookiecutter-nekeal-00a86b?style=flat-square&logo=cookiecutter&logoColor=D4AFff&link=https://github.com/nekeal/cookiecutter-python-package)](https://github.com/nekeal/cookiecutter-python-package)
+[![Cookiecutter - Python package](https://img.shields.io/badge/cookiecutter-nekeal-00a86b?style=flat-square&logo=cookiecutter&logoColor=D4AFff&link=https://github.com/nekeal/cookiecutter-python-package)](https://github.com/nekeal/cookiecutter-python-package)
 
 ---
 
@@ -31,29 +31,23 @@ pip install {{ cookiecutter.project_slug }}
 
 * Clone this repository
 * Requirements:
-  * [Poetry](https://python-poetry.org/)
+  * [uv](https://docs.astral.sh/uv/)
   * Python {{ cookiecutter.python_version }}
 * Create a virtual environment and install the dependencies
 
 ```sh
-poetry install
-```
-
-* Activate the virtual environment
-
-```sh
-poetry shell
+uv sync
 ```
 
 ### Testing
 
 ```sh
-pytest
+uv run pytest
 ```
 
 ### Documentation
 
-The documentation is automatically generated from the content of the [docs directory](https://github.com/{{ cookiecutter.github_username }}/{{ cookiecutter.project_slug }}/tree/master/docs) and from the docstrings
+The documentation is automatically generated from the content of the [docs directory](https://github.com/{{ cookiecutter.github_username }}/{{ cookiecutter.project_slug }}/tree/main/docs) and from the docstrings
  of the public signatures of the source code. The documentation is updated and published as a [Github Pages page](https://pages.github.com/) automatically as part each release.
 
 {%- if cookiecutter.releasable %}
@@ -65,31 +59,31 @@ Trigger the [Draft release workflow](https://github.com/{{ cookiecutter.github_u
 
 Find the draft release from the
 [GitHub releases](https://github.com/{{ cookiecutter.github_username}}/{{ cookiecutter.project_slug }}/releases) and publish it. When
- a release is published, it'll trigger [release](https://github.com/{{ cookiecutter.github_username }}/{{ cookiecutter.project_slug }}/blob/master/.github/workflows/release.yml) workflow which creates PyPI
+ a release is published, it'll trigger [release](https://github.com/{{ cookiecutter.github_username }}/{{ cookiecutter.project_slug }}/blob/main/.github/workflows/release.yml) workflow which creates PyPI
  release and deploys updated documentation.
 {%- endif %}
 
-### Pre-commit
+### Pre-commit hooks
 
-Pre-commit hooks run all the auto-formatting (`ruff format`), linters (e.g. `ruff` and `mypy`), and other quality
+Git hooks (managed by [`prek`](https://github.com/j178/prek)) run auto-formatting (`ruff format`), linters (e.g. `ruff` and `pyrefly`), and other quality
  checks to make sure the changeset is in good shape before a commit/push happens.
 
 You can install the hooks with (runs for each commit):
 
 ```sh
-pre-commit install
+uv run prek install
 ```
 
 Or if you want them to run only for each push:
 
 ```sh
-pre-commit install -t pre-push
+uv run prek install -t pre-push
 ```
 
-Or if you want e.g. want to run all checks manually for all files:
+Or if you want to run all checks manually for all files:
 
 ```sh
-pre-commit run --all-files
+uv run prek run --all-files
 ```
 
 ---
