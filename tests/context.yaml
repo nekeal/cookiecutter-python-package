@@ -4,5 +4,5 @@ default_context:
     github_username: "johndoe"
     project_name: "example-project"
     project_short_description: "A short description of the project"
-    python_version: "3.9+"
+    python_version: "3.11+"
     releasable: true

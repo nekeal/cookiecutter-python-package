@@ -64,7 +64,7 @@ def test_python_version_is_correctly_included_in_ruff_config(generated_project_p
         generated_project_path.joinpath("pyproject.toml").read_text()
     )
 
-    assert parsed_pyproject_toml["tool"]["ruff"]["target-version"] == "py39"
+    assert parsed_pyproject_toml["tool"]["ruff"]["target-version"] == "py311"
 
 
 # for gh test workflow
@@ -77,7 +77,7 @@ def test_python_version_is_correctly_included_in_github_workflow(
 
     assert parsed_github_workflow["jobs"]["test"]["strategy"]["matrix"][
                "python-version"
-           ] == ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14"]
+           ] == ["3.11", "3.12", "3.13", "3.14", "3.15"]
 
 
 def test_specific_files_and_packages_are_not_include_if_package_is_meant_to_be_not_releasable(tmp_path):
